@@ -116,19 +116,8 @@ def analyze_student(student_id):
         x = list(range(len(scores[s])))
         y = scores[s]
         n = len(x)
-
-        # If only one score exists, predict the same score (stable baseline)
-        if n == 1:
-            predictions[s] = float(y[0])
-            continue
-
-        # Compute simple linear regression (x from 0..n-1)
-        denom = n * sum(xi**2 for xi in x) - sum(x)**2
-        if denom == 0:
-            m = 0.0
-        else:
-            m = (n * sum(xi * yi for xi, yi in zip(x, y)) - sum(x) * sum(y)) / denom
-
+        m = (n * sum(xi * yi for xi, yi in zip(x, y)) - sum(x) * sum(y)) / \
+            (n * sum(xi**2 for xi in x) - sum(x)**2)
         b = (sum(y) - m * sum(x)) / n
         next_score = round(m * n + b, 1)
         predictions[s] = min(100, max(0, next_score))
@@ -338,8 +327,3 @@ def add_exam_score(student_id):
                 students[student_id]["scores"][subj].append(score)
     
     save_students(students)
-    return jsonify({"message": "Exam scores added successfully"})
-
-
-if __name__ == "__main__":
-    app.run(debug=True, port=5000)
